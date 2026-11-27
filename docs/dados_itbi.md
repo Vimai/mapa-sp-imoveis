@@ -75,3 +75,38 @@ Esta análise usou o arquivo de **2025** (baixado em 27/11/2026, 46,7 MB).
   Ficam marcadas com `problemas = "desalinhada;..."` e são descartadas na limpeza.
 - **`Data de Transação`** pode ser muito antiga (há datas de 1994): são contratos antigos
   só agora registrados.
+
+## Vendas na planta (achado da fase 3)
+Na venda de um apartamento em lançamento, a DTI usa o **SQL do terreno inteiro do
+empreendimento**. Nesse caso:
+- a `Proporção Transmitida` é minúscula (ex.: 0,01% a 0,5%);
+- a fração ideal é 1, e a área, o uso e o valor venal são do **imóvel antigo** do lote
+  (indústria, escola, loja...);
+- o mesmo SQL aparece em centenas de vendas por ano (até 1.280 em 2025).
+
+Regra usada (`clean.py`, coluna `na_planta`):
+`proporção < 1%`  **ou**  (complemento de unidade (AP, TORRE, BL, VAGA...) **e** fração
+ideal = 1 **e** (área construída = 0 **ou** proporção < 100%)).
+
+| Ano | Compra e venda | Na planta |
+|---|---:|---:|
+| 2006 | 102.450 | 1.129 (1%) |
+| 2019 | 92.779 | 5.699 (6%) |
+| 2022 | 147.957 | 46.876 (32%) |
+| 2025 | 205.844 | 87.455 (42%) |
+
+Essas vendas **aparecem no mapa com o valor**, mas **sem R$/m²**. O tipo de imóvel é
+inferido pelo complemento. Para médias e relatórios, elas podem ser excluídas com
+`Filtros(incluir_na_planta=False)` ou com `--sem-planta` na linha de comando.
+
+## Outras observações da limpeza
+- **`bairro` não serve para agregar**: em 2025, 38% vem vazio e muitos valores são
+  "TORRE 1", "TORRE A"... As médias por região vão usar o **distrito**, obtido da
+  geolocalização (fase 4).
+- **R$/m²** usa a área construída do IPTU, que **inclui a parte das áreas comuns**. Por
+  isso fica abaixo do R$/m² "de anúncio", que usa a área privativa.
+- **Transmissão parcial** (1% a 99%, como herança ou divórcio): o valor é normalizado
+  para o imóvel inteiro (`valor_imovel_inteiro`) antes de calcular o R$/m².
+- **Outliers** (`outlier`): valor abaixo de R$ 1.000, ou R$/m² fora dos percentis 0,5% a
+  99,5% do ano. São marcados e não removidos. Em 2006 e 2010 há mais casos (cerca de 3%),
+  quase todos com valor abaixo de R$ 1.000.

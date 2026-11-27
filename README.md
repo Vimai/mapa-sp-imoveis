@@ -20,6 +20,7 @@ uv sync
 uv run python -m itbi.download --anos 2025   # baixa os xlsx para data/raw/
 uv run python -m itbi.ingest                 # xlsx -> parquet
 uv run python -m itbi.clean                  # limpeza e R$/m²
+uv run python -m itbi.db resumo --por ano --sem-planta   # relatório rápido
 uv run python -m itbi.geocode                # SQL -> coordenadas
 uv run streamlit run app/streamlit_app.py    # abre o mapa
 uv run pytest                                # testes
