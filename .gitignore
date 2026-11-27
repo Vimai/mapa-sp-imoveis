@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Dados (baixados/gerados, grandes demais para o git)
+data/raw/*
+data/processed/*
+data/geo/*
+!data/**/.gitkeep
+
+# Ferramentas
+.streamlit/secrets.toml
+.vscode/
+.idea/
+.DS_Store
