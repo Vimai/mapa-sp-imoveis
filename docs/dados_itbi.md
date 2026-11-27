@@ -51,5 +51,27 @@ Esta análise usou o arquivo de **2025** (baixado em 27/11/2026, 46,7 MB).
   na 29ª coluna. Validar os tipos e descartar ou registrar essas linhas.
 - **SQL de apartamento novo**: pode ainda apontar para o lote-mãe (o terreno do
   empreendimento).
-- **Anos anteriores**: ainda não foram inspecionados. As colunas devem mudar (2006 a
-  2018 vêm de outra pasta do site).
+## Comparação entre anos (2006, 2010, 2015, 2019, 2022, 2025)
+- **O layout é idêntico** em todos: 28 colunas, na mesma ordem, com o cabeçalho na
+  linha 1. Por isso a ingestão mapeia as colunas pela **posição** e confere os nomes.
+- Em 2019 e 2022 a coluna 27 ("Descrição do padrão") vem com o nome errado,
+  `ACC (IPTU)` repetido. O conteúdo está correto.
+- A `Proporção Transmitida (%)` está sempre em **percentual**: `100` é o imóvel inteiro e
+  `0.01` é 0,01%.
+
+| Ano | Linhas | Compra e venda | Mediana do valor (C&V) | C&V com área construída 0 |
+|---|---:|---:|---:|---:|
+| 2006 | 112.758 | 102.450 | R$ 75 mil | 2.128 |
+| 2010 | 127.970 | 115.863 | R$ 130 mil | 2.401 |
+| 2015 | 86.935 | 74.354 | R$ 260 mil | 1.607 |
+| 2019 | 105.407 | 92.785 | R$ 300 mil | 3.621 |
+| 2022 | 163.903 | 147.958 | R$ 301 mil | 25.350 |
+| 2025 | 230.525 | 205.844 | R$ 343 mil | 37.620 |
+
+- **A área construída 0 dispara a partir de 2022**: são vendas na planta, em que o SQL
+  ainda é o terreno do empreendimento. Em 2025 isso atinge cerca de 18% das vendas, e
+  nesses casos é preciso outra forma de estimar o R$/m², ou deixar sem.
+- **Linhas desalinhadas**: há poucas (7 em 2025), deslocadas uma coluna para a esquerda.
+  Ficam marcadas com `problemas = "desalinhada;..."` e são descartadas na limpeza.
+- **`Data de Transação`** pode ser muito antiga (há datas de 1994): são contratos antigos
+  só agora registrados.
