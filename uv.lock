@@ -332,6 +332,7 @@ dependencies = [
     { name = "shapely" },
     { name = "streamlit" },
     { name = "streamlit-folium" },
+    { name = "truststore" },
 ]
 
 [package.dev-dependencies]
@@ -354,6 +355,7 @@ requires-dist = [
     { name = "shapely", specifier = ">=2.0" },
     { name = "streamlit", specifier = ">=1.40" },
     { name = "streamlit-folium", specifier = ">=0.23" },
+    { name = "truststore", specifier = ">=0.10.5" },
 ]
 
 [package.metadata.requires-dev]
@@ -1291,6 +1293,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/60/a4/29480e4dce280bfd9e21719b5f83246d23f6da70e138efa7cca299187d97/streamlit_folium-0.28.0.tar.gz", hash = "sha256:ff51cc42c9f93afd47f59372e550a4cb70c7ecb05f870891045cf08bb877e6c8", size = 526226, upload-time = "2026-11-23T16:32:43.419Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/17/25f1d377b6c6cb2a4caded1facb91a83e549374c5ede52dd7ca63ec146bd/streamlit_folium-0.28.0-py3-none-any.whl", hash = "sha256:6380d755b6ee436199fead430d46329d742a0de8c479cb05cf83396565fb2c9f", size = 528399, upload-time = "2026-11-23T16:32:42.047Z" },
+]
+
+[[package]]
+name = "truststore"
+version = "0.10.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e528825fc8e2d565f5abd50a4ced6fb7d29c4ec99b2b/truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd", size = 28091, upload-time = "2026-10-12T22:27:31.808Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c", size = 19017, upload-time = "2026-10-12T22:27:30.377Z" },
 ]
 
 [[package]]
