@@ -8,20 +8,21 @@ Veja o planejamento completo em [PLANEJAMENTO.md](PLANEJAMENTO.md).
 
 ## Instalação
 
+Requer o [uv](https://docs.astral.sh/uv/). Ele instala o Python 3.12 e as dependências:
+
 ```bash
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-pip install -e ".[dev]"
+uv sync
 ```
 
 ## Uso (pipeline)
 
 ```bash
-python -m itbi.download --anos 2025      # baixa os xlsx para data/raw/
-python -m itbi.ingest                    # xlsx -> parquet
-python -m itbi.clean                     # limpeza e R$/m²
-python -m itbi.geocode                   # SQL -> coordenadas
-streamlit run app/streamlit_app.py       # abre o mapa
+uv run python -m itbi.download --anos 2025   # baixa os xlsx para data/raw/
+uv run python -m itbi.ingest                 # xlsx -> parquet
+uv run python -m itbi.clean                  # limpeza e R$/m²
+uv run python -m itbi.geocode                # SQL -> coordenadas
+uv run streamlit run app/streamlit_app.py    # abre o mapa
+uv run pytest                                # testes
 ```
 
 ## Estrutura
