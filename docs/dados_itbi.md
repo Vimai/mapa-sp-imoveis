@@ -110,3 +110,30 @@ inferido pelo complemento. Para médias e relatórios, elas podem ser excluídas
 - **Outliers** (`outlier`): valor abaixo de R$ 1.000, ou R$/m² fora dos percentis 0,5% a
   99,5% do ano. São marcados e não removidos. Em 2006 e 2010 há mais casos (cerca de 3%),
   quase todos com valor abaixo de R$ 1.000.
+
+## Geolocalização (fase 4)
+Fonte: WFS do GeoSampa (`https://wfs.geosampa.prefeitura.sp.gov.br/geoserver/ows`):
+- `geoportal:lote_cidadao`: 1.688.170 lotes. Guardamos 1 ponto interno por lote, com
+  setor, quadra, lote, condomínio e endereço.
+- `geoportal:quadra_fiscal`: cerca de 64 mil quadras (subquadras unidas).
+- `geoportal:distrito_municipal` (96) e `geoportal:subprefeitura` (32).
+
+**Condomínios** aparecem na camada como **um polígono só** (lote `0000`, condomínio `01`,
+`02`...). O SQL de cada unidade não existe ali, por isso a busca também é feita pelo
+endereço. Muitas vezes o polígono do condomínio vem **sem número**, e nas vendas na
+planta o lote antigo já virou um condomínio novo, por isso existe o nível
+`endereco_aprox`.
+
+Resultado (`geo_precisao`, compra e venda):
+
+| Ano | lote | endereco | endereco_aprox | quadra | setor |
+|---|---:|---:|---:|---:|---:|
+| 2006 | 28,3% | 53,6% | 12,8% | 5,2% | 0,1% |
+| 2015 | 24,9% | 60,0% | 10,8% | 4,3% | 0,0% |
+| 2022 | 18,2% | 56,2% | 15,0% | 10,6% | 0,0% |
+| 2025 | 33,0% | 42,2% | 14,5% | 10,1% | 0,2% |
+
+Nenhuma venda ficou sem localização. De 85% a 95% caem no lote ou no prédio, e o resto
+cai no centro da quadra (cerca de 100 m de erro). Nos anos recentes há mais casos no
+nível de quadra, por causa dos lançamentos cujo lote ainda não aparece como condomínio
+no GeoSampa.

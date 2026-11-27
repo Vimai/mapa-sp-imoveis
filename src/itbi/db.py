@@ -1,4 +1,4 @@
-"""Consultas DuckDB sobre as transações limpas (data/processed/transacoes).
+"""Consultas DuckDB sobre as transações (data/processed/final; se ainda não houver, transacoes).
 
 Os filtros de negócio ficam aqui, como opções, para o app e os relatórios:
 - apenas_compra_venda   (padrão: True)
@@ -7,7 +7,7 @@ Os filtros de negócio ficam aqui, como opções, para o app e os relatórios:
 
 Uso (relatório rápido no terminal):
     uv run python -m itbi.db resumo --por tipo_imovel --anos 2025
-    uv run python -m itbi.db resumo --por bairro --anos 2022-2025 --sem-planta --top 20
+    uv run python -m itbi.db resumo --por distrito --anos 2022-2025 --sem-planta --top 20
 """
 
 from __future__ import annotations
@@ -20,8 +20,12 @@ import duckdb
 import pandas as pd
 
 from itbi.clean import TRANSACOES_DIR
+from itbi.geocode import FINAL_DIR
 
-AGRUPAVEIS = {"ano", "mes_ref", "tipo_imovel", "bairro", "setor", "natureza_descricao", "cep"}
+AGRUPAVEIS = {
+    "ano", "mes_ref", "tipo_imovel", "bairro", "setor", "natureza_descricao", "cep",
+    "distrito", "subprefeitura", "regiao", "geo_precisao",
+}
 
 
 @dataclass
@@ -51,7 +55,8 @@ class Filtros:
 
 def conectar() -> duckdb.DuckDBPyConnection:
     con = duckdb.connect()
-    padrao = (TRANSACOES_DIR / "*" / "dados.parquet").as_posix()
+    base = FINAL_DIR if any(FINAL_DIR.glob("ano=*/dados.parquet")) else TRANSACOES_DIR
+    padrao = (base / "*" / "dados.parquet").as_posix()
     con.execute(
         f"create view transacoes as select * from read_parquet('{padrao}', hive_partitioning=true)"
     )
