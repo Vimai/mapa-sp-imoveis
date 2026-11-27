@@ -35,21 +35,35 @@ class Filtros:
     incluir_na_planta: bool = True
     incluir_outliers: bool = False
     tipos: list[str] | None = None
+    distritos: list[str] | None = None
+    meses: list[int] | None = None  # mês de referência (pagamento do ITBI)
+    valor_min: float | None = None
+    valor_max: float | None = None
 
     def where(self) -> tuple[str, list]:
         cond, params = ["true"], []
-        if self.anos:
-            cond.append(f"ano in ({', '.join('?' * len(self.anos))})")
-            params += self.anos
+
+        def em(coluna: str, valores: list | None) -> None:
+            if valores:
+                cond.append(f"{coluna} in ({', '.join('?' * len(valores))})")
+                params.extend(valores)
+
+        em("ano", self.anos)
+        em("mes_ref", self.meses)
+        em("tipo_imovel", self.tipos)
+        em("distrito", self.distritos)
         if self.apenas_compra_venda:
             cond.append("compra_venda")
         if not self.incluir_na_planta:
             cond.append("not na_planta")
         if not self.incluir_outliers:
             cond.append("not outlier")
-        if self.tipos:
-            cond.append(f"tipo_imovel in ({', '.join('?' * len(self.tipos))})")
-            params += self.tipos
+        if self.valor_min is not None:
+            cond.append("valor_transacao >= ?")
+            params.append(self.valor_min)
+        if self.valor_max is not None:
+            cond.append("valor_transacao <= ?")
+            params.append(self.valor_max)
         return " and ".join(cond), params
 
 
