@@ -137,3 +137,16 @@ Nenhuma venda ficou sem localização. De 85% a 95% caem no lote ou no prédio, 
 cai no centro da quadra (cerca de 100 m de erro). Nos anos recentes há mais casos no
 nível de quadra, por causa dos lançamentos cujo lote ainda não aparece como condomínio
 no GeoSampa.
+
+## Histórico completo (2006 a 2026)
+Com todos os anos carregados, são **2,6 milhões de transações** (2,4 milhões de compra
+e venda). Variações de layout encontradas e tratadas na ingestão:
+- **2024**: as abas `JAN-2024` e `OUT-2024` vêm **sem cabeçalho**, com os dados a partir
+  da linha 1. Elas são lidas com o mesmo layout das outras abas do arquivo, que é
+  conferido pelas abas que têm cabeçalho.
+- **2026**: na aba `FEV-2026`, a coluna 27 vem com erro de digitação ("Descrição do
+  pardão").
+- **2026 está incompleto** (10 meses, até outubro). No gráfico anual de número de vendas,
+  esse ano é omitido para não parecer uma queda.
+- As vendas na planta crescem a partir de 2019: 6% em 2019, 31 mil (20%) em 2021 e
+  80 mil (41%) em 2024.

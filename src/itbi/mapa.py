@@ -29,6 +29,15 @@ PRECISAO_ROTULO = {
 }
 
 
+MINUSCULAS = {"de", "da", "do", "das", "dos", "e"}
+
+
+def nome_proprio(s: str) -> str:
+    """'ALTO DE PINHEIROS' -> 'Alto de Pinheiros'."""
+    palavras = str(s).lower().split()
+    return " ".join(p if (i and p in MINUSCULAS) else p.capitalize() for i, p in enumerate(palavras))
+
+
 @dataclass
 class Pontos:
     linhas: list[list]  # [lat, lon, cor, raio, cabecalho_html, vendas, n_total]
@@ -93,7 +102,7 @@ def montar_pontos(con: duckdb.DuckDBPyConnection, f: Filtros, max_locais: int) -
         numero = "" if pd.isna(r.numero) or r.numero == 99999 else f", {int(r.numero)}"
         cab = (
             f"<b>{html.escape(str(r.logradouro or ''))}{numero}</b><br>"
-            f"<span class='muted'>{html.escape(str(r.distrito or '').title())} · "
+            f"<span class='muted'>{html.escape(nome_proprio(r.distrito or ''))} · "
             f"{PRECISAO_ROTULO.get(r.precisao, r.precisao)}</span>"
         )
         vendas = [[html.escape(str(x)) if x is not None else "" for x in venda] for venda in r.vendas]

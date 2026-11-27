@@ -4,10 +4,19 @@ Mapa interativo das vendas de imóveis na cidade de São Paulo, montado a partir
 [Guias de ITBI pagas](https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501)
 que a Prefeitura publica, com dados de 2006 até hoje.
 
-Cada venda vira uma bolinha no mapa, colorida pelo R$/m². Clicando nela, um popup mostra
-o valor, a data, a área, o tipo e o complemento de cada venda daquele prédio ou lote. Há
-filtros por ano, mês, tipo, distrito, faixa de valor e vendas na planta, além de uma
-tabela com exportação para CSV.
+O app tem quatro abas:
+- **Mapa de vendas:** cada venda vira uma bolinha colorida pelo R$/m². Clicando nela, um
+  popup mostra o valor, a data, a área, o tipo e o complemento de cada venda daquele
+  prédio ou lote.
+- **Regiões:** mapa dos 96 distritos ou das 32 subprefeituras, colorido por R$/m²
+  mediano, número de vendas ou valor mediano. Tem um ranking com a variação contra o ano
+  anterior e um mapa de calor opcional com a densidade de vendas.
+- **Evolução:** R$/m² mediano e número de vendas ao longo de todo o histórico, anual ou
+  mensal, comparando até 4 regiões com a cidade toda.
+- **Tabela:** as vendas filtradas, com exportação para CSV.
+
+Os filtros da barra lateral (ano, mês, tipo, distrito, faixa de valor, vendas na planta,
+outliers) valem para todas as abas.
 
 - Planejamento: [PLANEJAMENTO.md](PLANEJAMENTO.md)
 - O que tem nos dados e as pegadinhas: [docs/dados_itbi.md](docs/dados_itbi.md)
@@ -134,6 +143,7 @@ src/itbi/
   clean.py      fase 3: natureza, tipo de imóvel, venda na planta, R$/m², outliers
   geosampa.py   baixa lotes, quadras, distritos e subprefeituras (WFS do GeoSampa)
   geocode.py    fase 4: SQL/endereço -> lat/lon + distrito
+  regioes.py    fase 6: agregados por distrito/subprefeitura e séries no tempo
   db.py         consultas DuckDB e filtros (usado pelo app e pelos relatórios)
   mapa.py       monta as bolinhas e os popups do mapa
 app/streamlit_app.py   o app

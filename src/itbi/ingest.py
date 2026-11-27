@@ -54,7 +54,8 @@ COLUNAS: list[tuple[str, str, str]] = [
     ("uso_codigo", "uso (iptu)", "inteiro"),
     ("uso_descricao", "descricao do uso", "texto"),
     ("padrao_codigo", "padrao (iptu)", "inteiro"),
-    ("padrao_descricao", "descricao do padrao|acc (iptu)", "texto"),  # nome errado em 2019/2022
+    # nome errado em 2019/2022 ("ACC (IPTU)") e com erro de digitação em 2026 ("pardão")
+    ("padrao_descricao", "descricao do padrao|descricao do pardao|acc (iptu)", "texto"),
     ("acc_ano", "acc (iptu)", "inteiro"),
 ]
 N_COLUNAS = len(COLUNAS)
@@ -85,6 +86,15 @@ def validar_cabecalho(cabecalho: list[object], aba: str) -> None:
             erros.append(f"col {i + 1} ({nome}): '{cabecalho[i]}'")
     if erros:
         raise LayoutInesperado(f"{aba}: cabeçalho diferente do esperado: " + "; ".join(erros))
+
+
+def _parece_dados(linha: list[object]) -> bool:
+    """A 1ª linha já é uma transação? (SQL numérico + natureza no formato '1.Compra e venda')."""
+    if len(linha) < N_COLUNAS:
+        return False
+    sql = str(linha[0]).strip().replace(".", "").replace("-", "")
+    natureza = str(linha[7] or "")
+    return sql.isdigit() and re.match(r"^\d+\s*\.\s*\D", natureza) is not None
 
 
 def _so_digitos(s: pd.Series) -> pd.Series:
@@ -138,7 +148,7 @@ def tipar(df: pd.DataFrame) -> pd.DataFrame:
 
 def ler_arquivo(caminho: Path) -> pd.DataFrame:
     xls = pd.ExcelFile(caminho, engine="calamine")
-    partes = []
+    partes, sem_cabecalho, com_cabecalho = [], [], 0
     for aba in xls.sheet_names:
         m = ABA_MENSAL.match(aba)
         if not m or m.group(1) not in MESES:
@@ -146,17 +156,29 @@ def ler_arquivo(caminho: Path) -> pd.DataFrame:
         bruto = pd.read_excel(xls, sheet_name=aba, header=None, dtype=object)
         if bruto.empty:
             continue
-        validar_cabecalho(bruto.iloc[0].tolist(), aba)
-        dados = bruto.iloc[1:, :N_COLUNAS].copy()
+        primeira = bruto.iloc[0].tolist()
+        if _parece_dados(primeira):
+            # Algumas abas vêm sem cabeçalho (ex.: JAN e OUT de 2024): o layout é o mesmo
+            # das demais abas do arquivo, conferido abaixo.
+            sem_cabecalho.append(aba)
+            dados = bruto.iloc[:, :N_COLUNAS].copy()
+        else:
+            validar_cabecalho(primeira, aba)
+            com_cabecalho += 1
+            dados = bruto.iloc[1:, :N_COLUNAS].copy()
         dados.columns = [c[0] for c in COLUNAS]
         dados = dados.dropna(how="all")
-        dados["linha_planilha"] = dados.index + 1  # linha 1 = cabeçalho
+        dados["linha_planilha"] = dados.index + 1  # índice 0 = linha 1 do Excel
         dados["aba"] = aba
         dados["ano_ref"] = int(m.group(2))
         dados["mes_ref"] = MESES[m.group(1)]
         partes.append(dados)
     if not partes:
         raise LayoutInesperado(f"{caminho.name}: nenhuma aba mensal encontrada")
+    if sem_cabecalho and not com_cabecalho:
+        raise LayoutInesperado(
+            f"{caminho.name}: nenhuma aba com cabeçalho para confirmar o layout de {sem_cabecalho}"
+        )
     df = pd.concat(partes, ignore_index=True)
     meta = df[["ano_ref", "mes_ref", "aba", "linha_planilha"]]
     out = pd.concat([meta.reset_index(drop=True), tipar(df).reset_index(drop=True)], axis=1)

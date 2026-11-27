@@ -83,6 +83,30 @@ def test_ler_arquivo(tmp_path):
     assert pd.isna(r["sql"]) and pd.isna(r["data_transacao"])
 
 
+def test_aba_sem_cabecalho(tmp_path):
+    p = _xlsx(tmp_path, {
+        "JAN-2006": [LINHA_OK, LINHA_OK],  # sem cabeçalho (como JAN-2024)
+        "FEV-2006": [CABECALHO, LINHA_OK],
+    })
+    df = ler_arquivo(p)
+    assert len(df) == 3
+    jan = df[df["mes_ref"] == 1]
+    assert jan["linha_planilha"].tolist() == [1, 2]
+    assert jan["problemas"].isna().all()
+
+
+def test_aba_sem_cabecalho_sem_outra_para_confirmar(tmp_path):
+    p = _xlsx(tmp_path, {"JAN-2006": [LINHA_OK]})
+    with pytest.raises(LayoutInesperado):
+        ler_arquivo(p)
+
+
+def test_cabecalho_com_erro_de_digitacao_2026():
+    cab = CABECALHO.copy()
+    cab[26] = "Descrição do pardão (IPTU)"
+    validar_cabecalho(cab, "FEV-2026")
+
+
 def test_linha_desalinhada(tmp_path):
     deslocada = LINHA_OK[:5] + LINHA_OK[6:] + [None]  # some "referencia": CEP vai para natureza
     p = _xlsx(tmp_path, {"JAN-2006": [CABECALHO, LINHA_OK, deslocada]})
